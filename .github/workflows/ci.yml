@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and run KAT suite (${{ matrix.cc }})
+        run: make CC=${{ matrix.cc }} all test demo symbol-check
+
+      - name: Run ASan + UBSan suite (${{ matrix.cc }})
+        run: |
+          make clean
+          make CC=${{ matrix.cc }} CFLAGS="-std=c11 -O1 -g -Wall -Wextra -Werror -Wpedantic -fsanitize=address,undefined -fno-omit-frame-pointer" test demo
+
+      - name: Run dudect timing check (${{ matrix.cc }})
+        run: |
+          make clean
+          make CC=${{ matrix.cc }} ct-check
