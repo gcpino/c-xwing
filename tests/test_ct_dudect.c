@@ -3,6 +3,9 @@
  * with 95th-percentile tail cropping to filter OS scheduler preemptions).
  * Reference: Reparaz, Balasch, Verbauwhede (DATE 2017) "Dude, is my code constant time?"
  */
+#if !defined(_WIN32)
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
